@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.exceptions import ValidationError
 
 class Medicamento(models.Model):
     nombre = models.CharField(max_length=120)
@@ -9,6 +10,14 @@ class Medicamento(models.Model):
     def __str__(self):
         return f"{self.nombre} - {self.laboratorio}"
 
+    def clean(self):
+        super().clean()
+
+        if self.stock_minimo is not None and self.stock_minimo <= 0:
+            raise ValidationError({
+                "stock_minimo": "El stock mínimo debe ser mayor a cero."
+            })
+        
     @property
     def stock_bajo(self):
         return self.stock < self.stock_minimo
