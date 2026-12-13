@@ -1,8 +1,8 @@
+from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Medicamento
 from .forms import MedicamentoForm
 from proveedores.models import Proveedor
-
 
 def listar_medicamentos(request):
     medicamentos = Medicamento.objects.prefetch_related(
@@ -46,6 +46,7 @@ def crear_medicamento(request):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Medicamento registrado correctamente.")
             return redirect("medicamentos:lista")
     else:
         form = MedicamentoForm()
@@ -65,6 +66,7 @@ def editar_medicamento(request, pk):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Medicamento actualizado correctamente.")
             return redirect("medicamentos:lista")
     else:
         form = MedicamentoForm(instance=medicamento)
@@ -81,6 +83,7 @@ def eliminar_medicamento(request, pk):
 
     if request.method == "POST":
         medicamento.delete()
+        messages.success(request, "Medicamento eliminado correctamente.")
         return redirect("medicamentos:lista")
 
     return render(
