@@ -20,6 +20,7 @@ from django.urls import reverse
 
 from .models import Medicamento
 from .forms import MedicamentoForm
+from proveedores.models import Proveedor
 
 
 class MedicamentoTests(TestCase):
@@ -30,6 +31,16 @@ class MedicamentoTests(TestCase):
             laboratorio="Bagó",
             stock=4,
             stock_minimo=5
+        )
+
+        self.proveedor1 = Proveedor.objects.create(
+            razon_social="FarmaSur S.R.L.",
+            cuit="30000000015"
+        )
+
+        self.proveedor2 = Proveedor.objects.create(
+            razon_social="MediPlata S.A.",
+            cuit="30000000023"
         )
 
     def test_stock_bajo(self):
@@ -152,3 +163,129 @@ class MedicamentoTests(TestCase):
         self.assertContains(respuesta, "Bagó")
         self.assertContains(respuesta, "Stock bajo")
         self.assertContains(respuesta, "Se recomienda realizar una reposición.")
+
+    # PRUEBAS DE LA RELACIÓN CON PROVEEDORES
+
+    def test_asociar_varios_proveedores(self):
+        self.medicamento.proveedores.add(
+            self.proveedor1,
+            self.proveedor2
+        )
+
+        self.assertEqual(self.medicamento.proveedores.count(), 2)
+
+        self.assertIn(
+            self.proveedor1,
+            self.medicamento.proveedores.all()
+        )
+
+        self.assertIn(
+            self.proveedor2,
+            self.medicamento.proveedores.all()
+        )
+
+    def test_medicamento_sin_proveedores(self):
+        datos = {
+            "nombre": "Ibuprofeno",
+            "laboratorio": "Bayer",
+            "stock": 10,
+            "stock_minimo": 5
+        }
+
+        formulario = MedicamentoForm(data=datos)
+
+        self.assertTrue(formulario.is_valid())
+
+        medicamento = formulario.save()
+
+        self.assertEqual(medicamento.proveedores.count(), 0)
+
+    def test_consultar_medicamentos_desde_proveedor(self):
+        self.medicamento.proveedores.add(self.proveedor1)
+
+        self.assertIn(
+            self.medicamento,
+            self.proveedor1.medicamentos.all()
+        )
+
+        self.assertNotIn(
+            self.medicamento,
+            self.proveedor2.medicamentos.all()
+        )
+
+    def test_filtrar_medicamentos_por_proveedor(self):
+        self.medicamento.proveedores.add(self.proveedor1)
+
+        otro_medicamento = Medicamento.objects.create(
+            nombre="Ibuprofeno",
+            laboratorio="Bayer",
+            stock=10,
+            stock_minimo=5
+        )
+
+        otro_medicamento.proveedores.add(self.proveedor2)
+
+        respuesta = self.client.get(
+            reverse("medicamentos:lista"),
+            {"proveedor": self.proveedor1.pk}
+        )
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "Paracetamol")
+        self.assertNotContains(respuesta, "Ibuprofeno")
+
+    def test_no_asociar_proveedor_inactivo(self):
+        self.proveedor1.activo = False
+        self.proveedor1.save()
+
+        datos = {
+            "nombre": "Ibuprofeno",
+            "laboratorio": "Bayer",
+            "stock": 10,
+            "stock_minimo": 5,
+            "proveedores": [self.proveedor1.pk]
+        }
+
+        formulario = MedicamentoForm(data=datos)
+
+        self.assertFalse(formulario.is_valid())
+        self.assertIn("proveedores", formulario.errors)
+
+    def test_conservar_proveedor_inactivo_al_editar(self):
+        self.medicamento.proveedores.add(
+            self.proveedor1,
+            self.proveedor2
+        )
+
+        self.proveedor1.activo = False
+        self.proveedor1.save()
+
+        datos = {
+            "nombre": "Paracetamol",
+            "laboratorio": "Bagó",
+            "stock_minimo": 8,
+            "proveedores": [self.proveedor2.pk]
+        }
+
+        formulario = MedicamentoForm(
+            data=datos,
+            instance=self.medicamento
+        )
+
+        self.assertTrue(formulario.is_valid(), formulario.errors)
+
+        formulario.save()
+
+        self.medicamento.refresh_from_db()
+
+        self.assertIn(
+            self.proveedor1,
+            self.medicamento.proveedores.all()
+        )
+
+        self.assertIn(
+            self.proveedor2,
+            self.medicamento.proveedores.all()
+        )
+
+        self.assertEqual(self.medicamento.stock_minimo, 8)

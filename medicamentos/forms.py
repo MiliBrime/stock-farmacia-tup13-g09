@@ -20,6 +20,18 @@ class MedicamentoForm(forms.ModelForm):
                 "El stock solo puede modificarse mediante movimientos."
             )
             
+    def clean_proveedores(self):
+        proveedores = self.cleaned_data["proveedores"]
+
+        if self.instance.pk:
+            proveedores_inactivos = self.instance.proveedores.filter(
+                activo=False
+            )
+
+            return proveedores | proveedores_inactivos
+
+        return proveedores
+
     class Meta:
         model = Medicamento
         fields = [
