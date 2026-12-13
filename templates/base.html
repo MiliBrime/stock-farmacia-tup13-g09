@@ -19,8 +19,10 @@
     <header>{% include 'includes/_navbar.html' %}</header>
 
     <main class="container mb-5">
-      {% include 'includes/_mensajes.html' %} {% block contenido %} {% endblock
-      %}
+        {% include 'includes/_mensajes.html' %}
+
+        {% block contenido %}
+        {% endblock %}
     </main>
 
     <footer class="bg-light border-top py-3 mt-auto">
