@@ -53,13 +53,16 @@
                 </td>
 
                 <td>
+                    <a href="{% url 'detalle_medicamento' medicamento.pk %}"
+                        class="btn btn-outline-info btn-sm">
+                        Ver detalle
+                    </a>
                     <a href="{% url 'editar_medicamento' medicamento.pk %}"
-                       class="btn btn-sm btn-outline-primary">
+                       class="btn btn-outline-primary btn-sm">
                         Editar
                     </a>
-
                     <a href="{% url 'eliminar_medicamento' medicamento.pk %}"
-                       class="btn btn-sm btn-outline-danger">
+                       class="btn btn-outline-danger btn-sm">
                         Eliminar
                     </a>
                 </td>

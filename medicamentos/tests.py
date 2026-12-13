@@ -140,3 +140,15 @@ class MedicamentoTests(TestCase):
         self.medicamento.stock_minimo = 5
 
         self.assertFalse(self.medicamento.stock_bajo)
+
+    def test_detalle_medicamento(self):
+        respuesta = self.client.get(
+            reverse("detalle_medicamento", args=[self.medicamento.pk])
+        )
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTemplateUsed(respuesta, "medicamentos/detalle.html")
+        self.assertContains(respuesta, "Paracetamol")
+        self.assertContains(respuesta, "Bagó")
+        self.assertContains(respuesta, "Stock bajo")
+        self.assertContains(respuesta, "Se recomienda realizar una reposición.")

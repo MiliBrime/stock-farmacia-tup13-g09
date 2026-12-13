@@ -11,6 +11,15 @@ def listar_medicamentos(request):
         {"medicamentos": medicamentos}
     )
 
+def detalle_medicamento(request, pk):
+    medicamento = get_object_or_404(Medicamento, pk=pk)
+
+    return render(
+        request,
+        "medicamentos/detalle.html",
+        {"medicamento": medicamento}
+    )
+
 def crear_medicamento(request):
     if request.method == "POST":
         form = MedicamentoForm(request.POST)
