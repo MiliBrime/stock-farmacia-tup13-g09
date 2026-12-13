@@ -1,43 +1,47 @@
+{% load navegacion_tags %}
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
-  <div class="container">
-    <a class="navbar-brand fw-bold" href="{% url 'inicio' %}">
-      <i class="bi bi-capsule me-2"></i>Stock Farmacia
-    </a>
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#menuPrincipal"
-    >
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="menuPrincipal">
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item">
-          <a
-            class="nav-link {% if request.path == '/' %}active{% endif %}"
-            href="{% url 'inicio' %}"
-          >
-            Inicio
-          </a>
-        </li>
-        {% if url_medicamentos %}
-        <li class="nav-item">
-          <a class="nav-link" href="{{ url_medicamentos }}">Medicamentos</a>
-        </li>
-        {% endif %} {% if url_proveedores %}
-        <li class="nav-item">
-          <a class="nav-link" href="{{ url_proveedores }}">Proveedores</a>
-        </li>
-        {% endif %} {% if url_movimientos %}
-        <li class="nav-item">
-          <a class="nav-link" href="{{ url_movimientos }}">Movimientos</a>
-        </li>
-        {% endif %}
-        <li class="nav-item">
-          <a class="nav-link" href="/admin/">Admin</a>
-        </li>
-      </ul>
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'inicio' %}">
+            <i class="bi bi-capsule me-2"></i>Stock Farmacia
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuPrincipal">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'inicio' %}">
+                        Inicio
+                    </a>
+                </li>
+                {% url_segura 'medicamentos:lista' as url_medicamentos %}
+                {% if url_medicamentos %}
+                <li class="nav-item">
+                    <a class="nav-link {% if '/medicamentos/' in request.path %}active{% endif %}" href="{{ url_medicamentos }}">
+                        Medicamentos
+                    </a>
+                </li>
+                {% endif %}
+                {% url_segura 'proveedores:lista' as url_proveedores %}
+                {% if url_proveedores %}
+                <li class="nav-item">
+                    <a class="nav-link {% if '/proveedores/' in request.path %}active{% endif %}" href="{{ url_proveedores }}">
+                        Proveedores
+                    </a>
+                </li>
+                {% endif %}
+                {% url_segura 'movimientos:lista' as url_movimientos %}
+                {% if url_movimientos %}
+                <li class="nav-item">
+                    <a class="nav-link {% if '/movimientos/' in request.path %}active{% endif %}" href="{{ url_movimientos }}">
+                        Movimientos
+                    </a>
+                </li>
+                {% endif %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/">Admin</a>
+                </li>
+            </ul>
+        </div>
     </div>
-  </div>
 </nav>
