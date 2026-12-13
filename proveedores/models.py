@@ -30,6 +30,12 @@ def validar_cuit(cuit):
 
 class Proveedor(models.Model):
     razon_social = models.CharField(max_length=150)
+
+    nombre_fantasia = models.CharField(
+        max_length=150,
+        blank=True
+    )
+
     cuit = models.CharField(
         max_length=11,
         unique=True,
@@ -45,5 +51,9 @@ class Proveedor(models.Model):
         if self.cuit:
             validar_cuit(self.cuit)
 
+
+    
     def __str__(self):
+        if self.nombre_fantasia:
+            return self.nombre_fantasia
         return self.razon_social

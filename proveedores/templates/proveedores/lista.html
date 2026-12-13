@@ -32,7 +32,7 @@
 
                             <thead class="table-dark">
                                 <tr>
-                                    <th>Razón social</th>
+                                    <th>Nombre comercial / Razón social</th>
                                     <th>CUIT</th>
                                     <th>Teléfono</th>
                                     <th>Email</th>
@@ -44,7 +44,18 @@
                             <tbody>
                                 {% for proveedor in proveedores %}
                                     <tr>
-                                        <td>{{ proveedor.razon_social }}</td>
+                                        <td>
+                                            {% if proveedor.nombre_fantasia %}
+                                                <strong>{{ proveedor.nombre_fantasia }}</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    {{ proveedor.razon_social }}
+                                                </small>
+                                            {% else %}
+                                                {{ proveedor.razon_social }}
+                                            {% endif %}
+                                        </td>
+
                                         <td>{{ proveedor.cuit }}</td>
                                         <td>{{ proveedor.telefono|default:"-" }}</td>
                                         <td>{{ proveedor.email|default:"-" }}</td>

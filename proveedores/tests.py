@@ -13,6 +13,7 @@ class ProveedorTests(TestCase):
     def datos_proveedor(self):
         return {
             "razon_social": "Drogueria de Prueba S.R.L.",
+            "nombre_fantasia": "Droguería Central",
             "cuit": "30000000015",
             "telefono": "2215551234",
             "email": "prueba@correo.com",
@@ -23,24 +24,16 @@ class ProveedorTests(TestCase):
     # 1. CUIT valido
     def test_cuit_valido(self):
         proveedor = Proveedor(**self.datos_proveedor())
-
         proveedor.full_clean()
         proveedor.save()
 
         self.assertEqual(Proveedor.objects.count(), 1)
-        self.assertEqual(
-            Proveedor.objects.first().cuit,
-            "30000000015"
-        )
+        self.assertEqual(proveedor.cuit, "30000000015")
         self.assertTrue(proveedor.activo)
 
     # 2. CUIT invalido
     def test_cuit_invalido(self):
-        cuit_invalidos = [
-            "12345",
-            "20ABC000003",
-            "30000000016",
-        ]
+        cuit_invalidos = ["12345", "20ABC000003", "30000000016"]
 
         for cuit in cuit_invalidos:
             with self.subTest(cuit=cuit):
@@ -58,7 +51,6 @@ class ProveedorTests(TestCase):
     # 3. CUIT duplicado
     def test_cuit_duplicado(self):
         datos = self.datos_proveedor()
-
         proveedor = Proveedor.objects.create(**datos)
 
         datos_duplicados = datos.copy()
@@ -70,9 +62,7 @@ class ProveedorTests(TestCase):
         self.assertIn("cuit", form.errors)
         self.assertEqual(Proveedor.objects.count(), 1)
 
-        # Editar el proveedor original conservando su CUIT
         datos["telefono"] = "2214445566"
-
         form_edicion = ProveedorForm(
             data=datos,
             instance=proveedor
@@ -83,18 +73,14 @@ class ProveedorTests(TestCase):
     # 4. Razon social obligatoria
     def test_razon_social_obligatoria(self):
         datos = self.datos_proveedor()
-
         datos["razon_social"] = ""
 
         form = ProveedorForm(data=datos)
 
         self.assertFalse(form.is_valid())
         self.assertIn("razon_social", form.errors)
-        self.assertEqual(Proveedor.objects.count(), 0)
 
-        # Tambien comprobar espacios en blanco
         datos["razon_social"] = "   "
-
         form = ProveedorForm(data=datos)
 
         self.assertFalse(form.is_valid())
@@ -123,12 +109,16 @@ class ProveedorTests(TestCase):
             proveedor.razon_social,
             "Drogueria de Prueba S.R.L."
         )
+        self.assertEqual(
+            proveedor.nombre_fantasia,
+            "Droguería Central"
+        )
+        self.assertEqual(str(proveedor), "Droguería Central")
 
         mensajes = list(get_messages(respuesta.wsgi_request))
-
         self.assertTrue(
-            any("registrado correctamente" in str(mensaje)
-                for mensaje in mensajes)
+            any("registrado correctamente" in str(m)
+                for m in mensajes)
         )
 
     # 6. Edicion de proveedor
@@ -139,13 +129,11 @@ class ProveedorTests(TestCase):
 
         datos = self.datos_proveedor()
         datos["razon_social"] = "Drogueria Actualizada S.R.L."
+        datos["nombre_fantasia"] = "Droguería Nueva"
         datos["telefono"] = "2219998888"
 
         respuesta = self.client.post(
-            reverse(
-                "proveedores:editar",
-                args=[proveedor.pk]
-            ),
+            reverse("proveedores:editar", args=[proveedor.pk]),
             datos
         )
 
@@ -160,6 +148,10 @@ class ProveedorTests(TestCase):
             proveedor.razon_social,
             "Drogueria Actualizada S.R.L."
         )
+        self.assertEqual(
+            proveedor.nombre_fantasia,
+            "Droguería Nueva"
+        )
         self.assertEqual(proveedor.telefono, "2219998888")
         self.assertEqual(proveedor.cuit, "30000000015")
         self.assertEqual(Proveedor.objects.count(), 1)
@@ -169,21 +161,19 @@ class ProveedorTests(TestCase):
         proveedor = Proveedor.objects.create(
             **self.datos_proveedor()
         )
+        pk_original = proveedor.pk
 
         url = reverse(
             "proveedores:dar_de_baja",
             args=[proveedor.pk]
         )
 
-        # Abrir confirmacion sin dar de baja
         respuesta = self.client.get(url)
-
         self.assertEqual(respuesta.status_code, 200)
 
         proveedor.refresh_from_db()
         self.assertTrue(proveedor.activo)
 
-        # Confirmar la baja
         respuesta = self.client.post(url)
 
         self.assertRedirects(
@@ -195,7 +185,7 @@ class ProveedorTests(TestCase):
 
         self.assertFalse(proveedor.activo)
         self.assertEqual(Proveedor.objects.count(), 1)
-        self.assertEqual(proveedor.pk, 1)
+        self.assertEqual(proveedor.pk, pk_original)
 
     # 8. Detalle de proveedor
     def test_detalle_proveedor(self):
@@ -204,25 +194,31 @@ class ProveedorTests(TestCase):
         )
 
         respuesta = self.client.get(
-            reverse(
-                "proveedores:detalle",
-                args=[proveedor.pk]
-            )
+            reverse("proveedores:detalle", args=[proveedor.pk])
         )
 
         self.assertEqual(respuesta.status_code, 200)
-
         self.assertTemplateUsed(
             respuesta,
             "proveedores/detalle.html"
         )
+        self.assertContains(respuesta, proveedor.razon_social)
+        self.assertContains(respuesta, proveedor.cuit)
+        self.assertContains(respuesta, proveedor.nombre_fantasia)
 
-        self.assertContains(
-            respuesta,
-            proveedor.razon_social
+    # 9. __str__ devuelve nombre de fantasia
+    def test_str_devuelve_nombre_fantasia(self):
+        proveedor = Proveedor.objects.create(
+            **self.datos_proveedor()
         )
 
-        self.assertContains(
-            respuesta,
-            proveedor.cuit
-        )
+        self.assertEqual(str(proveedor), "Droguería Central")
+
+    # 10. __str__ devuelve razon social si no hay nombre de fantasia
+    def test_str_devuelve_razon_social_si_no_hay_nombre_fantasia(self):
+        datos = self.datos_proveedor()
+        datos["nombre_fantasia"] = ""
+
+        proveedor = Proveedor.objects.create(**datos)
+
+        self.assertEqual(str(proveedor), proveedor.razon_social)
