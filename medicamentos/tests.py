@@ -17,6 +17,7 @@
 from django.test import TestCase
 from django.core.exceptions import ValidationError
 from django.urls import reverse
+from movimientos.servicios import registrar_salida
 
 from .models import Medicamento
 from .forms import MedicamentoForm
@@ -289,3 +290,23 @@ class MedicamentoTests(TestCase):
         )
 
         self.assertEqual(self.medicamento.stock_minimo, 8)
+        
+    def test_no_eliminar_medicamento_con_movimientos(self):
+        registrar_salida(self.medicamento, 1)
+
+        respuesta = self.client.post(
+            reverse("medicamentos:eliminar", args=[self.medicamento.pk]),
+            follow=True
+        )
+
+        self.assertRedirects(respuesta, reverse("medicamentos:lista"))
+
+        self.assertTrue(
+            Medicamento.objects.filter(pk=self.medicamento.pk).exists()
+        )
+
+        self.assertContains(
+            respuesta,
+            "No se puede eliminar el medicamento porque "
+            "tiene movimientos de stock asociados."
+        )
