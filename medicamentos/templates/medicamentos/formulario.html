@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+    {% if form.instance.pk %}
+        Editar medicamento | FarmaGest
+    {% else %}
+        Nuevo medicamento | FarmaGest
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+    <h1 class="mb-4">
+        {% if form.instance.pk %}
+            Editar medicamento
+        {% else %}
+            Agregar medicamento
+        {% endif %}
+    </h1>
+
+    <form method="POST" novalidate> 
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn btn-primary">
+            {% if form.instance.pk %}
+                Guardar cambios
+            {% else %}
+                Guardar medicamento
+            {% endif %}
+        </button>
+
+        <a href="{% url 'medicamentos:lista' %}"
+           class="btn btn-secondary">
+            Cancelar
+        </a>
+    </form>
+
+{% endblock %}

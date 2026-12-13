@@ -1,13 +1,5 @@
 from django.db.models import F
 from django.shortcuts import render
-from django.urls import reverse, NoReverseMatch
-
-
-def obtener_url_segura(nombre_url):
-    try:
-        return reverse(nombre_url)
-    except NoReverseMatch:
-        return ''
 
 
 def inicio(request):
@@ -35,8 +27,5 @@ def inicio(request):
         'total_proveedores': total_proveedores,
         'medicamentos_bajo_minimo': medicamentos_bajo_minimo,
         'cantidad_stock_bajo': len(medicamentos_bajo_minimo),
-        'url_medicamentos': obtener_url_segura('medicamentos:lista'),
-        'url_proveedores': obtener_url_segura('proveedores:lista'),
-        'url_movimientos': obtener_url_segura('movimientos:lista'),
     }
     return render(request, 'inicio.html', contexto)
