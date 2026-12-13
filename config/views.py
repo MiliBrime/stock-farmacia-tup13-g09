@@ -37,6 +37,6 @@ def inicio(request):
         'cantidad_stock_bajo': len(medicamentos_bajo_minimo),
         'url_medicamentos': obtener_url_segura('lista_medicamentos'),
         'url_proveedores': obtener_url_segura('lista_proveedores'),
-        'url_movimientos': obtener_url_segura('lista_movimientos'),
+        'url_movimientos': obtener_url_segura('movimientos:lista'),
     }
     return render(request, 'inicio.html', contexto)
