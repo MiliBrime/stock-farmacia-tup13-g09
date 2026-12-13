@@ -15,7 +15,7 @@
 
     <h1 class="mb-4">Listado de medicamentos</h1>
 
-    <a href="{% url 'crear_medicamento' %}"
+    <a href="{% url 'medicamentos:crear' %}"
        class="btn btn-primary mb-3">
         + Nuevo medicamento
     </a>
@@ -53,15 +53,15 @@
                 </td>
 
                 <td>
-                    <a href="{% url 'detalle_medicamento' medicamento.pk %}"
+                    <a href="{% url 'medicamentos:detalle' medicamento.pk %}"
                         class="btn btn-outline-info btn-sm">
                         Ver detalle
                     </a>
-                    <a href="{% url 'editar_medicamento' medicamento.pk %}"
+                    <a href="{% url 'medicamentos:editar' medicamento.pk %}"
                        class="btn btn-outline-primary btn-sm">
                         Editar
                     </a>
-                    <a href="{% url 'eliminar_medicamento' medicamento.pk %}"
+                    <a href="{% url 'medicamentos:eliminar' medicamento.pk %}"
                        class="btn btn-outline-danger btn-sm">
                         Eliminar
                     </a>

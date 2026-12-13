@@ -68,7 +68,7 @@ class MedicamentoTests(TestCase):
         self.assertFalse(formulario.is_valid())
 
     def test_listar_medicamentos(self):
-        respuesta = self.client.get(reverse("lista_medicamentos"))
+        respuesta = self.client.get(reverse("medicamentos:lista"))
 
         self.assertEqual(respuesta.status_code, 200)
         self.assertTemplateUsed(respuesta, "medicamentos/lista.html")
@@ -82,9 +82,9 @@ class MedicamentoTests(TestCase):
             "stock_minimo": 5
         }
 
-        respuesta = self.client.post(reverse("crear_medicamento"), datos)
+        respuesta = self.client.post(reverse("medicamentos:crear"), datos)
 
-        self.assertRedirects(respuesta, reverse("lista_medicamentos"))
+        self.assertRedirects(respuesta, reverse("medicamentos:lista"))
         self.assertTrue(Medicamento.objects.filter(nombre="Ibuprofeno").exists())
 
     def test_editar_medicamento(self):
@@ -96,11 +96,11 @@ class MedicamentoTests(TestCase):
         }
 
         respuesta = self.client.post(
-            reverse("editar_medicamento", args=[self.medicamento.pk]),
+            reverse("medicamentos:editar", args=[self.medicamento.pk]),
             datos
         )
 
-        self.assertRedirects(respuesta, reverse("lista_medicamentos"))
+        self.assertRedirects(respuesta, reverse("medicamentos:lista"))
 
         self.medicamento.refresh_from_db()
 
@@ -110,10 +110,10 @@ class MedicamentoTests(TestCase):
 
     def test_eliminar_medicamento(self):
         respuesta = self.client.post(
-            reverse("eliminar_medicamento", args=[self.medicamento.pk])
+            reverse("medicamentos:eliminar", args=[self.medicamento.pk])
         )
 
-        self.assertRedirects(respuesta, reverse("lista_medicamentos"))
+        self.assertRedirects(respuesta, reverse("medicamentos:lista"))
 
         self.assertFalse(
             Medicamento.objects.filter(pk=self.medicamento.pk).exists()
@@ -127,7 +127,7 @@ class MedicamentoTests(TestCase):
             "stock_minimo": 3
         }
 
-        respuesta = self.client.post(reverse("crear_medicamento"), datos)
+        respuesta = self.client.post(reverse("medicamentos:crear"), datos)
 
         self.assertEqual(respuesta.status_code, 200)
         self.assertIn("stock", respuesta.context["form"].errors)
@@ -143,7 +143,7 @@ class MedicamentoTests(TestCase):
 
     def test_detalle_medicamento(self):
         respuesta = self.client.get(
-            reverse("detalle_medicamento", args=[self.medicamento.pk])
+            reverse("medicamentos:detalle", args=[self.medicamento.pk])
         )
 
         self.assertEqual(respuesta.status_code, 200)

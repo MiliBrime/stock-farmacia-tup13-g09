@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models import Medicamento
 from .forms import MedicamentoForm
 
+
 def listar_medicamentos(request):
     medicamentos = Medicamento.objects.all().order_by("nombre")
 
@@ -10,6 +11,7 @@ def listar_medicamentos(request):
         "medicamentos/lista.html",
         {"medicamentos": medicamentos}
     )
+
 
 def detalle_medicamento(request, pk):
     medicamento = get_object_or_404(Medicamento, pk=pk)
@@ -20,13 +22,14 @@ def detalle_medicamento(request, pk):
         {"medicamento": medicamento}
     )
 
+
 def crear_medicamento(request):
     if request.method == "POST":
         form = MedicamentoForm(request.POST)
 
         if form.is_valid():
             form.save()
-            return redirect("lista_medicamentos")
+            return redirect("medicamentos:lista")
     else:
         form = MedicamentoForm()
 
@@ -36,6 +39,7 @@ def crear_medicamento(request):
         {"form": form}
     )
 
+
 def editar_medicamento(request, pk):
     medicamento = get_object_or_404(Medicamento, pk=pk)
 
@@ -44,7 +48,7 @@ def editar_medicamento(request, pk):
 
         if form.is_valid():
             form.save()
-            return redirect("lista_medicamentos")
+            return redirect("medicamentos:lista")
     else:
         form = MedicamentoForm(instance=medicamento)
 
@@ -54,12 +58,13 @@ def editar_medicamento(request, pk):
         {"form": form}
     )
 
-def eliminar_medicamento(request,pk):
-    medicamento = get_object_or_404(Medicamento,pk=pk)
+
+def eliminar_medicamento(request, pk):
+    medicamento = get_object_or_404(Medicamento, pk=pk)
 
     if request.method == "POST":
         medicamento.delete()
-        return redirect("lista_medicamentos")
+        return redirect("medicamentos:lista")
 
     return render(
         request,

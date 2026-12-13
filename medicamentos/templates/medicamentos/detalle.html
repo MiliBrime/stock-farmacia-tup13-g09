@@ -73,12 +73,12 @@
 
                         <div class="d-flex justify-content-between">
 
-                            <a href="{% url 'lista_medicamentos' %}"
+                            <a href="{% url 'medicamentos:lista' %}"
                                class="btn btn-secondary">
                                 Volver al listado
                             </a>
 
-                            <a href="{% url 'editar_medicamento' medicamento.pk %}"
+                            <a href="{% url 'medicamentos:editar' medicamento.pk %}"
                                class="btn btn-warning">
                                 Editar medicamento
                             </a>
