@@ -31,6 +31,21 @@
                             Laboratorio: {{ medicamento.laboratorio }}
                         </p>
 
+                        <div class="mb-3">
+
+                        <h6>Proveedores asociados</h6>
+
+                        {% for proveedor in medicamento.proveedores.all %}
+                            <a href="{% url 'proveedores:detalle' proveedor.pk %}" class="badge bg-primary text-decoration-none">
+                            {{ proveedor }}
+                            </a>
+                        {% empty %}
+                            <span class="text-muted">
+                                Sin proveedores asociados
+                            </span>
+                        {% endfor %}
+                    </div>
+
                         <hr>
 
                         <div class="row text-center my-4">

@@ -6,6 +6,11 @@ class Medicamento(models.Model):
     laboratorio = models.CharField(max_length=120)
     stock = models.PositiveBigIntegerField(default=0)
     stock_minimo = models.PositiveBigIntegerField()
+    proveedores = models.ManyToManyField(
+        "proveedores.Proveedor",
+        related_name="medicamentos",
+        blank=True
+    )
 
     def __str__(self):
         return f"{self.nombre} - {self.laboratorio}"
