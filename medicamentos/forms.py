@@ -11,6 +11,26 @@ class MedicamentoForm(forms.ModelForm):
         required=False,
         label="Proveedores asociados"
     )
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.instance.pk:
+            self.fields["stock"].disabled = True
+            self.fields["stock"].help_text = (
+                "El stock solo puede modificarse mediante movimientos."
+            )
+            
+    def clean_proveedores(self):
+        proveedores = self.cleaned_data["proveedores"]
+
+        if self.instance.pk:
+            proveedores_inactivos = self.instance.proveedores.filter(
+                activo=False
+            )
+
+            return proveedores | proveedores_inactivos
+
+        return proveedores
 
     class Meta:
         model = Medicamento
