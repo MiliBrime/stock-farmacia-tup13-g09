@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models import Medicamento
 from .forms import MedicamentoForm
 from proveedores.models import Proveedor
+from django.db.models.deletion import ProtectedError
 
 def listar_medicamentos(request):
     medicamentos = Medicamento.objects.prefetch_related(
@@ -77,13 +78,24 @@ def editar_medicamento(request, pk):
         {"form": form}
     )
 
-
 def eliminar_medicamento(request, pk):
     medicamento = get_object_or_404(Medicamento, pk=pk)
 
     if request.method == "POST":
-        medicamento.delete()
-        messages.success(request, "Medicamento eliminado correctamente.")
+        try:
+            medicamento.delete()
+            messages.success(
+                request,
+                "Medicamento eliminado correctamente."
+            )
+
+        except ProtectedError:
+            messages.error(
+                request,
+                "No se puede eliminar el medicamento porque "
+                "tiene movimientos de stock asociados."
+            )
+
         return redirect("medicamentos:lista")
 
     return render(

@@ -11,7 +11,15 @@ class MedicamentoForm(forms.ModelForm):
         required=False,
         label="Proveedores asociados"
     )
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
+        if self.instance.pk:
+            self.fields["stock"].disabled = True
+            self.fields["stock"].help_text = (
+                "El stock solo puede modificarse mediante movimientos."
+            )
+            
     class Meta:
         model = Medicamento
         fields = [

@@ -105,7 +105,7 @@ class MedicamentoTests(TestCase):
         self.medicamento.refresh_from_db()
 
         self.assertEqual(self.medicamento.nombre, "Paracetamol 500mg")
-        self.assertEqual(self.medicamento.stock, 15)
+        self.assertEqual(self.medicamento.stock, 4)
         self.assertEqual(self.medicamento.stock_minimo, 8)
 
     def test_eliminar_medicamento(self):
