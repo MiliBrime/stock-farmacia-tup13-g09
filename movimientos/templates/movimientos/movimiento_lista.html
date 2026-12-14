@@ -1,9 +1,14 @@
 {% extends "base.html" %}
 
+{% block titulo %}Movimientos | Stock Farmacia{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <h1 class="h3 mb-0">Movimientos de stock</h1>
-  <a href="{% url 'movimientos:crear' %}" class="btn btn-primary">Registrar movimiento</a>
+  <div class="d-flex gap-2">
+    <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">Volver al inicio</a>
+    <a href="{% url 'movimientos:crear' %}" class="btn btn-primary">Registrar movimiento</a>
+  </div>
 </div>
 
 {% if movimientos %}
