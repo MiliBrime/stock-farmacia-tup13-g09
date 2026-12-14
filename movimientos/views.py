@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import MovimientoForm
+from .forms import ElegirMovimientoForm, MovimientoForm
 from .models import MovimientoStock
 from .servicios import registrar_entrada, registrar_salida
 
@@ -18,6 +18,7 @@ def movimiento_detalle(request, pk):
 
 
 def movimiento_crear(request):
+    # Paso 2 enviado: se valida y se registra con los servicios.
     if request.method == "POST":
         form = MovimientoForm(request.POST)
         if form.is_valid():
@@ -41,7 +42,15 @@ def movimiento_crear(request):
                 return redirect("movimientos:detalle", pk=movimiento.pk)
             except ValidationError as error:
                 form.add_error(None, error.messages)
-    else:
-        form = MovimientoForm()
+        return render(request, "movimientos/movimiento_form.html", {"form": form})
 
-    return render(request, "movimientos/movimiento_form.html", {"form": form})
+    # Paso 1: elegir tipo y medicamento (se envía con GET al tocar "Continuar").
+    eleccion = ElegirMovimientoForm(request.GET or None)
+    if eleccion.is_valid():
+        form = MovimientoForm(initial={
+            "tipo": eleccion.cleaned_data["tipo"],
+            "medicamento": eleccion.cleaned_data["medicamento"].pk,
+        })
+        return render(request, "movimientos/movimiento_form.html", {"form": form})
+
+    return render(request, "movimientos/movimiento_elegir.html", {"form": eleccion})
