@@ -75,13 +75,42 @@
 
                         </div>
 
-                        {% if medicamento.stock_bajo %}
-                            <div class="alert alert-warning">
+                {% if medicamento.stock_bajo %}
+
+                        <div class="alert alert-warning">
+
+                            <h5>Reposición recomendada</h5>
+
+                            <p>
                                 El stock actual se encuentra por debajo
                                 del mínimo establecido.
-                                Se recomienda realizar una reposición.
-                            </div>
-                        {% endif %}
+                            </p>
+
+                            {% if medicamento.compra_sugerida is not None %}
+
+                                <p>
+                                    <strong>Stock objetivo:</strong>
+                                    {{ medicamento.stock_objetivo }} unidades
+                                </p>
+
+                                <p class="mb-0">
+                                    <strong>Compra sugerida:</strong>
+                                    {{ medicamento.compra_sugerida }} unidades
+                                </p>
+
+                            {% else %}
+
+                                <p class="mb-0">
+                                    Configure el stock objetivo para obtener
+                                    una sugerencia de compra.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endif %}
+                        
 
                         <hr>
 
