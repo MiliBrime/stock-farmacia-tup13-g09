@@ -2,17 +2,17 @@ from django.test import TestCase
 from django.urls import reverse
 
 
-class InicioInterfazTests(TestCase):
-
+class InicioTests(TestCase):
     def test_carga_pagina_inicio(self):
         respuesta = self.client.get(reverse('inicio'))
         self.assertEqual(respuesta.status_code, 200)
 
     def test_herencia_plantilla_base(self):
         respuesta = self.client.get(reverse('inicio'))
-        self.assertTemplateUsed(respuesta, 'base.html')
         self.assertTemplateUsed(respuesta, 'inicio.html')
-        self.assertContains(respuesta, 'Stock Farmacia')
+        self.assertTemplateUsed(respuesta, 'base.html')
+        self.assertContains(respuesta, 'FarmaGest')
+        self.assertContains(respuesta, 'Quad Core')
 
     def test_contexto_panel_inicio_tiene_totales(self):
         respuesta = self.client.get(reverse('inicio'))
@@ -24,17 +24,11 @@ class InicioInterfazTests(TestCase):
         try:
             from medicamentos.models import Medicamento  # type: ignore
         except ImportError:
-            self.skipTest('La app medicamentos todavía no está integrada en esta rama.')
+            self.skipTest('La app medicamentos aun no esta integrada en esta rama.')
 
-        Medicamento.objects.create(
-            nombre='Paracetamol', laboratorio='Bagó', stock=3, stock_minimo=5
-        )
-        Medicamento.objects.create(
-            nombre='Ibuprofeno', laboratorio='Bayer', stock=5, stock_minimo=5
-        )
-        Medicamento.objects.create(
-            nombre='Amoxicilina', laboratorio='Roemmers', stock=12, stock_minimo=5
-        )
+        Medicamento.objects.create(nombre='Ibuprofeno 400mg', stock=3, stock_minimo=5)
+        Medicamento.objects.create(nombre='Paracetamol 500mg', stock=5, stock_minimo=5)
+        Medicamento.objects.create(nombre='Amoxicilina 500mg', stock=12, stock_minimo=5)
 
         respuesta = self.client.get(reverse('inicio'))
         self.assertEqual(respuesta.context['total_medicamentos'], 3)
