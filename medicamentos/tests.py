@@ -290,7 +290,7 @@ class MedicamentoTests(TestCase):
         )
 
         self.assertEqual(self.medicamento.stock_minimo, 8)
-        
+
     def test_no_eliminar_medicamento_con_movimientos(self):
         registrar_salida(self.medicamento, 1)
 
@@ -310,3 +310,43 @@ class MedicamentoTests(TestCase):
             "No se puede eliminar el medicamento porque "
             "tiene movimientos de stock asociados."
         )
+    def test_filtrar_stock_bajo(self):
+        Medicamento.objects.create(
+            nombre="Ibuprofeno",
+            laboratorio="Bayer",
+            stock=20,
+            stock_minimo=5
+        )
+
+        respuesta = self.client.get(
+            reverse("medicamentos:lista"),
+            {"stock_bajo": "1"}
+        )
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "Paracetamol")
+        self.assertNotContains(respuesta, "Ibuprofeno")
+
+    def test_filtrar_proveedor_y_stock_bajo(self):
+        self.medicamento.proveedores.add(self.proveedor1)
+
+        otro_medicamento = Medicamento.objects.create(
+            nombre="Ibuprofeno",
+            laboratorio="Bayer",
+            stock=2,
+            stock_minimo=5
+        )
+
+        otro_medicamento.proveedores.add(self.proveedor2)
+
+        respuesta = self.client.get(
+            reverse("medicamentos:lista"),
+            {
+                "proveedor": self.proveedor1.pk,
+                "stock_bajo": "1"
+            }
+        )
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "Paracetamol")
+        self.assertNotContains(respuesta, "Ibuprofeno")

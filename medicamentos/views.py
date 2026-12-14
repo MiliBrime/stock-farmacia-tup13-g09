@@ -4,6 +4,7 @@ from .models import Medicamento
 from .forms import MedicamentoForm
 from proveedores.models import Proveedor
 from django.db.models.deletion import ProtectedError
+from django.db.models import F
 
 def listar_medicamentos(request):
     medicamentos = Medicamento.objects.prefetch_related(
@@ -15,10 +16,16 @@ def listar_medicamentos(request):
     ).order_by("razon_social")
 
     proveedor_id = request.GET.get("proveedor")
+    stock_bajo = request.GET.get("stock_bajo")
 
     if proveedor_id and proveedor_id.isdecimal():
         medicamentos = medicamentos.filter(
             proveedores__id=proveedor_id
+        )
+
+    if stock_bajo == "1":
+        medicamentos = medicamentos.filter(
+            stock__lt=F("stock_minimo")
         )
 
     return render(
@@ -27,7 +34,8 @@ def listar_medicamentos(request):
         {
             "medicamentos": medicamentos,
             "proveedores": proveedores,
-            "proveedor_id": proveedor_id
+            "proveedor_id": proveedor_id,
+            "stock_bajo": stock_bajo
         }
     )
 

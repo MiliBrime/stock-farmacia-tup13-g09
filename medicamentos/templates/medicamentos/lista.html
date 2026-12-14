@@ -39,6 +39,24 @@
         </select>
     </div>
 
+    <div class="col-auto d-flex align-items-center">
+    <div class="form-check form-switch">
+
+        <input class="form-check-input"
+               type="checkbox"
+               role="switch"
+               name="stock_bajo"
+               id="stock_bajo"
+               value="1"
+               {% if stock_bajo == "1" %}checked{% endif %}>
+
+        <label class="form-check-label" for="stock_bajo">
+            Solo stock bajo
+        </label>
+
+    </div>
+</div>
+
     <div class="col-auto">
         <button type="submit" class="btn btn-primary">
             Filtrar
@@ -124,10 +142,16 @@
             {% empty %}
             <tr>
                 <td colspan="7" class="text-center">
-                    No hay medicamentos registrados.
-                </td>
-            </tr>
-            {% endfor %}
+                    {% if stock_bajo == "1" %}
+                        No hay medicamentos con stock bajo para esta selección.
+                    {% elif proveedor_id %}
+                        No hay medicamentos asociados a este proveedor.
+                    {% else %}
+                        No hay medicamentos registrados.
+                    {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
         </tbody>
     </table>
 
