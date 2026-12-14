@@ -163,7 +163,7 @@ class MedicamentoTests(TestCase):
         self.assertContains(respuesta, "Paracetamol")
         self.assertContains(respuesta, "Bagó")
         self.assertContains(respuesta, "Stock bajo")
-        self.assertContains(respuesta, "Se recomienda realizar una reposición.")
+        self.assertContains(respuesta, "Reposición recomendada")
 
     # PRUEBAS DE LA RELACIÓN CON PROVEEDORES
 
@@ -290,7 +290,7 @@ class MedicamentoTests(TestCase):
         )
 
         self.assertEqual(self.medicamento.stock_minimo, 8)
-        
+
     def test_no_eliminar_medicamento_con_movimientos(self):
         registrar_salida(self.medicamento, 1)
 
@@ -310,3 +310,88 @@ class MedicamentoTests(TestCase):
             "No se puede eliminar el medicamento porque "
             "tiene movimientos de stock asociados."
         )
+    def test_filtrar_stock_bajo(self):
+        Medicamento.objects.create(
+            nombre="Ibuprofeno",
+            laboratorio="Bayer",
+            stock=20,
+            stock_minimo=5
+        )
+
+        respuesta = self.client.get(
+            reverse("medicamentos:lista"),
+            {"stock_bajo": "1"}
+        )
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "Paracetamol")
+        self.assertNotContains(respuesta, "Ibuprofeno")
+
+    def test_filtrar_proveedor_y_stock_bajo(self):
+        self.medicamento.proveedores.add(self.proveedor1)
+
+        otro_medicamento = Medicamento.objects.create(
+            nombre="Ibuprofeno",
+            laboratorio="Bayer",
+            stock=2,
+            stock_minimo=5
+        )
+
+        otro_medicamento.proveedores.add(self.proveedor2)
+
+        respuesta = self.client.get(
+            reverse("medicamentos:lista"),
+            {
+                "proveedor": self.proveedor1.pk,
+                "stock_bajo": "1"
+            }
+        )
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "Paracetamol")
+        self.assertNotContains(respuesta, "Ibuprofeno")
+
+    # PRUEBAS DE STOCK OBJETIVO Y COMPRA SUGERIDA
+
+    def test_stock_objetivo_menor_al_minimo(self):
+        self.medicamento.stock_minimo = 5
+        self.medicamento.stock_objetivo = 3
+
+        with self.assertRaises(ValidationError):
+            self.medicamento.full_clean()
+
+    def test_stock_objetivo_igual_al_minimo(self):
+        self.medicamento.stock_minimo = 5
+        self.medicamento.stock_objetivo = 5
+
+        self.medicamento.full_clean()
+
+        self.assertEqual(self.medicamento.compra_sugerida, 1)
+
+    def test_compra_sugerida_stock_bajo(self):
+        self.medicamento.stock = 4
+        self.medicamento.stock_minimo = 5
+        self.medicamento.stock_objetivo = 20
+
+        self.assertEqual(self.medicamento.compra_sugerida, 16)
+
+    def test_compra_sugerida_stock_suficiente(self):
+        self.medicamento.stock = 10
+        self.medicamento.stock_minimo = 5
+        self.medicamento.stock_objetivo = 20
+
+        self.assertEqual(self.medicamento.compra_sugerida, 0)
+
+    def test_compra_sugerida_stock_cero(self):
+        self.medicamento.stock = 0
+        self.medicamento.stock_minimo = 5
+        self.medicamento.stock_objetivo = 20
+
+        self.assertEqual(self.medicamento.compra_sugerida, 20)
+
+    def test_compra_sugerida_sin_stock_objetivo(self):
+        self.medicamento.stock = 4
+        self.medicamento.stock_minimo = 5
+        self.medicamento.stock_objetivo = None
+
+        self.assertIsNone(self.medicamento.compra_sugerida)
