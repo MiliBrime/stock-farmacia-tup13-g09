@@ -19,7 +19,7 @@ class MedicamentoForm(forms.ModelForm):
             self.fields["stock"].help_text = (
                 "El stock solo puede modificarse mediante movimientos."
             )
-            
+
     def clean_proveedores(self):
         proveedores = self.cleaned_data["proveedores"]
 
@@ -34,11 +34,13 @@ class MedicamentoForm(forms.ModelForm):
 
     class Meta:
         model = Medicamento
+
         fields = [
             "nombre",
             "laboratorio",
             "stock",
             "stock_minimo",
+            "stock_objetivo",
             "proveedores",
         ]
 
@@ -55,6 +57,21 @@ class MedicamentoForm(forms.ModelForm):
             "stock_minimo": forms.NumberInput(
                 attrs={"class": "form-control"}
             ),
+            "stock_objetivo": forms.NumberInput(
+                attrs={"class": "form-control"}
+            ),
+        }
+
+        labels = {
+            "stock_minimo": "Stock mínimo",
+            "stock_objetivo": "Stock objetivo",
+        }
+
+        help_texts = {
+            "stock_objetivo": (
+                "Cantidad de unidades que se desea alcanzar "
+                "después de una reposición."
+            )
         }
 
         error_messages = {

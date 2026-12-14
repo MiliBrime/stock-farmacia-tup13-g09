@@ -1,71 +1,26 @@
-
 {% extends "base.html" %}
 
-{% block titulo %}Eliminar medicamento | Stock Farmacia{% endblock %}
+{% block titulo %}Eliminar medicamento | FarmaGest{% endblock %}
 
 {% block content %}
+    <h1 class="mb-4">Eliminar medicamento</h1>
 
-<div class="row justify-content-center py-5">
-
-    <div class="col-md-7 col-lg-6">
-
-        <div class="card shadow-sm border-0">
-
-            <div class="card-header bg-danger text-white p-3">
-                <h3 class="mb-0">
-                    <i class="bi bi-exclamation-triangle"></i>
-                    Confirmar eliminación
-                </h3>
-            </div>
-
-            <div class="card-body p-4">
-
-                <div class="alert alert-warning">
-                    ¿Estás seguro de que querés eliminar este medicamento?
-                </div>
-
-                <h5 class="mb-3">
-                    {{ medicamento.nombre }}
-                </h5>
-
-                <p>
-                    <strong>Laboratorio:</strong>
-                    {{ medicamento.laboratorio }}
-                </p>
-
-                <p>
-                    <strong>Stock actual:</strong>
-                    {{ medicamento.stock }}
-                </p>
-
-                <hr>
-
-                <p class="text-muted">
-                    Si el medicamento tiene movimientos de stock asociados,
-                    no podrá eliminarse. Los registros de movimientos deben
-                    conservarse.
-                </p>
-
-                <form method="POST">
-                    {% csrf_token %}
-
-                    <button type="submit" class="btn btn-danger">
-                        <i class="bi bi-trash"></i>
-                        Sí, eliminar medicamento
-                    </button>
-
-                    <a href="{% url 'medicamentos:lista' %}"
-                       class="btn btn-outline-secondary">
-                        Cancelar
-                    </a>
-
-                </form>
-
-            </div>
-        </div>
-
+    <div class="alert alert-warning">
+        ¿Estás segura de que querés eliminar
+        <strong>{{ medicamento.nombre }}</strong>?
     </div>
 
-</div>
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-danger">
+            Sí, eliminar
+        </button>
+
+        <a href="{% url 'medicamentos:lista' %}"
+           class="btn btn-secondary">
+            Cancelar
+        </a>
+    </form>
 
 {% endblock %}

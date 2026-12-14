@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block titulo %}Detalle del proveedor | Stock Farmacia{% endblock %}
@@ -74,47 +73,56 @@
                 Medicamentos asociados
             </h5>
 
-            {% with medicamentos=proveedor.medicamentos.all %}
+            {% if medicamentos %}
 
-                {% if medicamentos %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
 
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Medicamento</th>
+                                <th>Laboratorio</th>
+                                <th>Stock disponible</th>
+                            </tr>
+                        </thead>
 
-                            <thead class="table-dark">
+                        <tbody>
+                            {% for medicamento in medicamentos %}
                                 <tr>
-                                    <th>Medicamento</th>
-                                    <th>Laboratorio</th>
-                                    <th>Stock disponible</th>
+                                    <td>{{ medicamento.nombre }}</td>
+                                    <td>{{ medicamento.laboratorio }}</td>
+                                    <td>
+                                        <span class="badge bg-info text-dark">
+                                            {{ medicamento.stock }} unidades
+                                        </span>
+                                    </td>
                                 </tr>
-                            </thead>
+                            {% endfor %}
+                        </tbody>
 
-                            <tbody>
-                                {% for medicamento in medicamentos %}
-                                    <tr>
-                                        <td>{{ medicamento.nombre }}</td>
-                                        <td>{{ medicamento.laboratorio }}</td>
-                                        <td>
-                                            <span class="badge bg-info text-dark">
-                                                {{ medicamento.stock }} unidades
-                                            </span>
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="2">Stock total</td>
+                                <td>{{ stock_total }} unidades</td>
+                            </tr>
+                        </tfoot>
 
-                        </table>
-                    </div>
+                    </table>
+                </div>
 
-                {% else %}
+                <p class="text-muted small">
+                    El stock total es la suma de las unidades disponibles
+                    en la farmacia de los medicamentos que ofrece este proveedor.
+                    Un medicamento con varios proveedores figura en cada una de sus fichas.
+                </p>
 
-                    <div class="alert alert-info">
-                        Este proveedor todavía no tiene medicamentos asociados.
-                    </div>
+            {% else %}
 
-                {% endif %}
+                <div class="alert alert-info">
+                    Este proveedor todavía no tiene medicamentos asociados.
+                </div>
 
-            {% endwith %}
+            {% endif %}
 
             <hr>
 

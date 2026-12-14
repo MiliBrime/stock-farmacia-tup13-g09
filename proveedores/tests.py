@@ -1,8 +1,9 @@
-
 from django.test import TestCase
 from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.contrib.messages import get_messages
+
+from medicamentos.models import Medicamento
 
 from .models import Proveedor
 from .forms import ProveedorForm
@@ -205,6 +206,66 @@ class ProveedorTests(TestCase):
         self.assertContains(respuesta, proveedor.razon_social)
         self.assertContains(respuesta, proveedor.cuit)
         self.assertContains(respuesta, proveedor.nombre_fantasia)
+
+    # 8b. Detalle con medicamentos asociados y stock total
+    def test_detalle_muestra_medicamentos_y_stock_total(self):
+        proveedor = Proveedor.objects.create(
+            **self.datos_proveedor()
+        )
+        otro = Proveedor.objects.create(
+            razon_social="Proveedor Ajeno S.A.",
+            cuit="30000000023",
+        )
+
+        amoxicilina = Medicamento.objects.create(
+            nombre="Amoxicilina 500 mg",
+            laboratorio="Roemmers",
+            stock=4,
+            stock_minimo=5,
+        )
+        paracetamol = Medicamento.objects.create(
+            nombre="Paracetamol 500 mg",
+            laboratorio="Bayer",
+            stock=6,
+            stock_minimo=2,
+        )
+        ajeno = Medicamento.objects.create(
+            nombre="Loratadina 10 mg",
+            laboratorio="Bago",
+            stock=50,
+            stock_minimo=5,
+        )
+
+        amoxicilina.proveedores.add(proveedor)
+        paracetamol.proveedores.add(proveedor)
+        ajeno.proveedores.add(otro)
+
+        respuesta = self.client.get(
+            reverse("proveedores:detalle", args=[proveedor.pk])
+        )
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, "Amoxicilina 500 mg")
+        self.assertContains(respuesta, "Paracetamol 500 mg")
+        self.assertNotContains(respuesta, "Loratadina 10 mg")
+        self.assertEqual(respuesta.context["stock_total"], 10)
+        self.assertContains(respuesta, "10 unidades")
+
+    # 8c. Detalle sin medicamentos asociados
+    def test_detalle_sin_medicamentos(self):
+        proveedor = Proveedor.objects.create(
+            **self.datos_proveedor()
+        )
+
+        respuesta = self.client.get(
+            reverse("proveedores:detalle", args=[proveedor.pk])
+        )
+
+        self.assertEqual(respuesta.context["stock_total"], 0)
+        self.assertContains(
+            respuesta,
+            "todavía no tiene medicamentos asociados"
+        )
 
     # 9. __str__ devuelve nombre de fantasia
     def test_str_devuelve_nombre_fantasia(self):
