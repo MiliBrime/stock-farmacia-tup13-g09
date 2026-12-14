@@ -9,6 +9,7 @@ class ProveedorForm(forms.ModelForm):
 
         fields = [
             "razon_social",
+            "nombre_fantasia",
             "cuit",
             "telefono",
             "email",
@@ -41,4 +42,10 @@ class ProveedorForm(forms.ModelForm):
             "activo": forms.CheckboxInput(attrs={
                 "class": "form-check-input",
             }),
+
+            "nombre_fantasia": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Nombre comercial o de fantasía",
+            }),
+
         }

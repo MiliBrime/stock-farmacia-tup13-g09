@@ -1,6 +1,6 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.db.models import Sum
 
 from .models import Proveedor
 from .forms import ProveedorForm
@@ -37,10 +37,22 @@ def crear_proveedor(request):
 def detalle_proveedor(request, pk):
     proveedor = get_object_or_404(Proveedor, pk=pk)
 
+    medicamentos = proveedor.medicamentos.all().order_by("nombre")
+
+    # Suma de las unidades disponibles en la farmacia
+    # de los medicamentos que ofrece este proveedor
+    stock_total = medicamentos.aggregate(
+        total=Sum("stock")
+    )["total"] or 0
+
     return render(
         request,
         "proveedores/detalle.html",
-        {"proveedor": proveedor}
+        {
+            "proveedor": proveedor,
+            "medicamentos": medicamentos,
+            "stock_total": stock_total,
+        }
     )
 
 
